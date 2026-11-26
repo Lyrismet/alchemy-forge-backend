@@ -42,7 +42,7 @@ npm run dev                   # tsx watch, http://localhost:3000
 Примечания к реализации:
 - Пара ингредиентов в `recipes` хранится нормализованной (`a <= b`, CHECK + UNIQUE), поэтому A+B и B+A находят один рецепт.
 - `discoveries` имеет UNIQUE(session_id, material_id): повторное открытие не создаёт дублей, `isNewDiscovery` вычисляется атомарно.
-- `/api/craft` принимает только существующие материалы, доступные сессии (стартовые или уже открытые), иначе 400.
+- **Осознанное отступление от SPEC.md:** `/api/craft` принимает только материалы, доступные сессии (стартовые или уже открытые), иначе 400. Так через API нельзя смешать ещё не открытые материалы. Решение согласовано при разработке.
 
 Пример:
 
@@ -52,6 +52,10 @@ curl -X POST http://localhost:3000/api/craft \
   -d '{"sessionId":"demo","materialAId":1,"materialBId":2}'
 # {"matched":true,"isNewDiscovery":true,"resultMaterial":{"id":9,"slug":"steam","name":"Пар","tier":2,"isStarter":false}}
 ```
+
+## Лог расхода токенов
+
+[TOKEN_USAGE.md](TOKEN_USAGE.md) собран скриптом `node scripts/token-usage.mjs <transcript.jsonl>` из транскрипта сессии Claude Code (поле `usage` каждого ответа модели).
 
 ## Деплой бесплатно: Neon + Render
 
