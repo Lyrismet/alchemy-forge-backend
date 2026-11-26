@@ -3,8 +3,10 @@ import { Pool } from "pg";
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) throw new Error("DATABASE_URL is not set");
 
-// Облачные Postgres (Neon, Supabase, Render) требуют SSL; локальный — нет.
-const isLocal = /localhost|127\.0\.0\.1/.test(connectionString);
+// SSL нужен для внешних подключений к облачному Postgres. Локальная база и внутренняя
+// сеть Render (хост без точки, вида dpg-xxxx-a) работают без SSL.
+const host = new URL(connectionString).hostname;
+const isLocal = host === "localhost" || host === "127.0.0.1" || !host.includes(".");
 
 export const pool = new Pool({
   connectionString,
